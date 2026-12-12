@@ -61,7 +61,7 @@ int main()
 ```
 Code của bài này khá ngắn gọn và dễ đọc thấm chí còn có cả hint.Bài sẽ cho chúng ta nhập vào biến tên code sau đó cứ cách 1 khoảng 8 byte thì nó sẽ memset 8 byte dữ liệu ta nhập và lặp lại cho đến hết
 ## How to solve
-Để solve được thì ta chỉ cần giới hạn shellcode trong 1 cụm mà ta nhập còn 8 byte.Nghĩa là thay vì các bài shellcode bình thường khác thì ta nhập shellcode một lèo để nó thực thi thì bài này lại bị cắt ngang bởi byte null tuy nhiên 2 byte null liên tiếp thì nó lại là một lệnh hợp lệ ` add    byte ptr [rax], al`
+Để solve được thì ta chỉ cần giới hạn shellcode trong 1 cụm mà ta nhập còn 8 byte.Nghĩa là thay vì các bài shellcode bình thường khác thì ta nhập shellcode một lèo để nó thực thi thì bài này lại bị cắt ngang bởi byte null tuy nhiên 2 byte null liên tiếp thì nó lại là một lệnh hợp lệ ` add byte ptr [rax], al`
 - Mà đoạn code này 
 ```c
 asm volatile(
@@ -75,7 +75,7 @@ asm volatile(
         ".att_syntax prefix;"
 )
 ```
-Nó là được dùng để set up lại các thanh ghi thành các giá trị rác để minh không thể tận dụng dữ kiện có sẵn trong các thanh ghi.Và vì là dữ liệu rác nên khi thực hiện lệnh ` add    byte ptr [rax], al` chắc chắn nó sẽ bị lỗi 
+Nó là được dùng để set up lại các thanh ghi thành các giá trị rác để minh không thể tận dụng dữ kiện có sẵn trong các thanh ghi.Và vì là dữ liệu rác nên khi thực hiện lệnh ` add byte ptr [rax], al` chắc chắn nó sẽ bị lỗi 
 - Để giải quyết được thì chắc nhiều người sẽ nảy ra ý tưởng là tìm địa chỉ của biến code rồi đưa nó vào để tạm trong một thanh ghi xong sau đó chứ cộng byte lên cho đúng với địa chỉ của lệnh tiếp theo rồi jmp vào đấy để cho nó thực thi tiếp là được
 - Tuy nhiên vấn đề không hề đơn giản như vậy.Đầu tiên là bài này `pie on` nên ta không thấy lấy địa chỉ trực tiếp mà quăng vào được.Thứ 2 mặc dù đúng là khi thực thi đến lệnh nào thì rip sẽ trỏ vào lệnh đó tuy nhiên mún lea nó vào thì phải lea vào thanh ghi 64 bit vì địa chỉ binary khi pie on có độ dài 6 bài lận.Mà độ dài của lệnh lea chẳng hạn `lea rbx,[rip]` thì nó lại có độ đến 7 byte như vậy thì sẽ không đủ độ dài để thực hiện các lệnh khác để set up 
 - Vậy nên cách giải đúng ở đây là ta tận dụng một tính năng đặc biệt của asm đó là chúng ta có thể nhảy đến một hàm mà thậm chí hàm đó được khởi tạo ở phía sau lệnh đó luôn 
