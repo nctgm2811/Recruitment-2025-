@@ -321,7 +321,6 @@ payload=asm(
     syscall
     ''',arch='amd64'
 )
-input()
 sla(b'Your shellcode: ',payload)
 ia()
 ```
